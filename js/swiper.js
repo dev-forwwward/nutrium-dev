@@ -20,7 +20,7 @@ export function swiperInit() {
 
 
             const swiperEl = new Swiper(swiper, {
-                slidesPerView: 1.25,
+                slidesPerView: 1.05,
                 spaceBetween: 16,
                 direction: 'horizontal',
                 loop: false,
