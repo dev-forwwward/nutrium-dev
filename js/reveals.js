@@ -10,12 +10,21 @@ function initTitleReel(section, buttonLeft, buttonRight) {
     const fullText = title.textContent.trim();
     if (words.length < 2 || !fullText.endsWith(words[0])) return;
 
-    // Rebuild the h1: static text + [window > strip > words]
-    const lead = fullText.slice(0, fullText.length - words[0].length);
-    title.setAttribute('aria-label', fullText);
-    title.textContent = '';
-    title.append(document.createTextNode(lead));
+    // Find the text node holding the resting word (the last non-empty text node in the h1).
+    // Everything else in the h1 (e.g. the Webflow-authored <span data-w-id> wrappers) is left untouched.
+    const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+    let restingNode = null;
+    while (walker.nextNode()) {
+        if (walker.currentNode.textContent.trim()) restingNode = walker.currentNode;
+    }
+    if (!restingNode) return;
+    const nodeText = restingNode.textContent.trimEnd();
+    if (!nodeText.endsWith(words[0])) return; // resting word is split across nodes: leave the h1 as authored
 
+    title.setAttribute('aria-label', fullText);
+    restingNode.textContent = nodeText.slice(0, nodeText.length - words[0].length);
+
+    // Insert [window > strip > words] right after the trimmed text node
     const windowEl = document.createElement('span');
     windowEl.className = 'title-reel_window';
     windowEl.setAttribute('aria-hidden', 'true');
@@ -28,7 +37,7 @@ function initTitleReel(section, buttonLeft, buttonRight) {
         strip.append(el);
     });
     windowEl.append(strip);
-    title.append(windowEl);
+    restingNode.after(windowEl);
 
     const wordEls = Array.from(strip.children);
     const measure = el => {
