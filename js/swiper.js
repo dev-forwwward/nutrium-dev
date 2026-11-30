@@ -18,10 +18,20 @@ export function swiperInit() {
             const swiperNext = findControl('.swiper-button-next');
             const swiperPrevious = findControl('.swiper-button-prev');
 
+            let slidesPerView = 1.2;
+            if (swiper.classList.contains('padding-horizontal')) {
+                slidesPerView = 1.05;
+            }
+
+            let centeredStatus = false;
+            if (swiper.classList.contains('centered')) {
+                centeredStatus = true;
+            }
 
             const swiperEl = new Swiper(swiper, {
-                slidesPerView: 1.05,
+                slidesPerView: slidesPerView,
                 spaceBetween: 16,
+                centeredSlides: centeredStatus,
                 direction: 'horizontal',
                 loop: false,
                 autoWidth: true,
@@ -54,8 +64,8 @@ export function swiperInit() {
 
     }
 
-    // ANIMATED Swiper Instances
-    const animeSwipersList = document.querySelectorAll('.swiper.animated-row');
+    // FREE SWIPE Swiper Instances
+    const animeSwipersList = document.querySelectorAll('.swiper.free-swipe-row');
 
     // Continuous, never-ending carousel (marquee). Needs the Swiper bundle (Autoplay module)
     // and `linear` easing on the wrapper (see .animated-row in css/styles.css).
