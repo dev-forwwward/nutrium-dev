@@ -200,3 +200,341 @@
         color: #ffffff;
     }
 }
+
+/*
+* NAV (component "NavBar", root .navwrap)
+* Ported from nutrium-design-ref/2026-11-09-homepage_us.
+* Base styles live in Webflow; this is what the Designer can't hold:
+* JS-toggled states, descendant/hover selectors, and the menu panes built by menu.js.
+*/
+
+/* zero specificity so class styles in Webflow (e.g. .btn-dark colour) still win */
+:where(.navbar, .ddwrap, .mmenu) a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.navlink svg {
+    flex: none;
+}
+
+.navlink:hover .in,
+.navlink.open .in {
+    background-color: #fff;
+}
+
+.navlink:focus-visible,
+.btn-dark:focus-visible {
+    outline: 2px solid #1ab394;
+    outline-offset: 3px;
+}
+
+.btn-dark:hover {
+    background-color: #343a46;
+    box-shadow: 0 6px 16px -6px rgba(52, 58, 70, .6);
+}
+
+/* language switch */
+.lang:hover {
+    background-color: #fff;
+    box-shadow: 0 0 0 6px #fff;
+}
+
+.lang .ico svg,
+.mmenu .mlang .ico svg {
+    position: absolute;
+    top: -7.33%;
+    left: -6.25%;
+    width: 112.5%;
+    height: 114.66%;
+    max-width: none;
+}
+
+.lang span:last-child {
+    width: 21px;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: normal;
+}
+
+/* compact bar after scrolling (desktop): same position/height, narrower box */
+.navwrap.compact .navbar {
+    width: 969.113px;
+    grid-column-gap: 30px;
+}
+
+.navwrap.compact .logo {
+    width: 47.661px;
+}
+
+.navwrap.compact .lg-full {
+    opacity: 0;
+}
+
+.navwrap.compact .lg-icon {
+    opacity: 1;
+}
+
+.navwrap.compact .nav-links {
+    grid-column-gap: 0;
+}
+
+.navwrap.compact .lang-wrap {
+    width: 0;
+    margin-right: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Solutions dropdown */
+.ddwrap {
+    transform: translateY(-6px);
+}
+
+.ddwrap.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
+
+.crop>img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    width: 101.72%;
+    height: 150.17%;
+    left: -.79%;
+    top: -14.92%;
+    transition: transform .5s ease;
+}
+
+.dd-photo:hover .crop img {
+    transform: scale(1.05);
+}
+
+.dd-chip svg {
+    width: 13px;
+    height: 13px;
+    transition: transform .25s ease;
+}
+
+.dd-photo:hover .dd-chip {
+    background-color: #fff;
+}
+
+.dd-photo:hover .dd-chip svg {
+    transform: translateX(3px);
+}
+
+.dd-item b {
+    font-weight: 600;
+    font-size: 17px;
+    color: #474f62;
+    transition: color .2s;
+}
+
+.dd-item small {
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 2px;
+    color: #5e6982;
+}
+
+.dd-item:hover b {
+    color: #1ab394;
+}
+
+/* burger */
+.mburger span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background-color: #474f62;
+    transition: transform .3s ease, opacity .2s ease;
+}
+
+.navwrap.mopen .mburger span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+}
+
+.navwrap.mopen .mburger span:nth-child(2) {
+    opacity: 0;
+}
+
+.navwrap.mopen .mburger span:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+}
+
+/* mobile menu: full screen, the bar stays on top, Solutions slides in a second level */
+.navwrap.mopen .mmenu {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.mmenu .mpane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 80px;
+    bottom: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 24px calc(32px + env(safe-area-inset-bottom, 0px));
+    transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+}
+
+.mmenu .mpane.sub {
+    transform: translateX(100%);
+    background-color: #fff;
+}
+
+.mmenu .mpane.main {
+    transition: transform .35s cubic-bezier(.4, 0, .2, 1), opacity .35s ease;
+}
+
+.mmenu.lvl2 .mpane.main {
+    transform: translateX(-30%);
+    opacity: 0;
+}
+
+.mmenu.lvl2 .mpane.sub {
+    transform: none;
+}
+
+.mmenu a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    border-bottom: 1px solid #eaecf0;
+    font-weight: 600;
+    font-size: 16px;
+    color: #474f62;
+}
+
+.mmenu a svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    transform: rotate(-90deg);
+}
+
+.mmenu .mfoot {
+    margin-top: auto;
+    padding-top: 32px;
+}
+
+.mmenu .mlang {
+    justify-content: flex-start;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 0;
+    padding: 12px 0;
+}
+
+.mmenu .mlang svg {
+    transform: none;
+}
+
+.mmenu .mback {
+    justify-content: flex-start;
+    gap: 12px;
+    font-size: 16px;
+}
+
+.mmenu .mback svg {
+    transform: rotate(90deg);
+}
+
+.mmenu .msub-in {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px 0 8px;
+}
+
+.mmenu .msub .dd-list {
+    gap: 14px;
+    white-space: normal;
+}
+
+.mmenu .msub .dd-item {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+.mmenu .msub .dd-item b {
+    font-size: 15px;
+    font-weight: 600;
+    color: #474f62;
+}
+
+.mmenu .msub .dd-item small {
+    font-size: 13px;
+    color: #77829c;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+.mmenu .msub .dd-photo {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    box-sizing: border-box;
+    width: auto;
+    height: 150px;
+    padding: 12px;
+    border-bottom: 0;
+    border-radius: 8px;
+    justify-content: flex-end;
+    align-items: flex-start;
+}
+
+.mmenu .msub .dd-photo .crop img {
+    transform: none !important;
+    position: absolute;
+    object-fit: cover;
+    object-position: center 12%;
+    width: 100% !important;
+    height: 100% !important;
+    left: 0 !important;
+    top: 0 !important;
+}
+
+.mmenu .msub .dd-chip {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 6px 5px 10px;
+    justify-content: flex-start;
+}
+
+.mmenu .msub .dd-chip svg {
+    transform: none !important;
+    width: 13px;
+    height: 13px;
+}
+
+html.mlock,
+html.mlock body {
+    overflow: hidden !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .navbar,
+    .navbar *,
+    .ddwrap,
+    .mmenu,
+    .mmenu * {
+        transition: none !important;
+    }
+}

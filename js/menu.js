@@ -1,7 +1,199 @@
 export function navBarMenu() {
+    navInit();
+    legacyNavBarMenu();
+}
+
+/*
+ * NAV (Webflow component "NavBar", root .navwrap)
+ * Ported from nutrium-design-ref/2026-11-09-homepage_us.
+ *  - shrinks to a compact bar on scroll (desktop)
+ *  - Solutions dropdown (.ddwrap) opens on hover/focus, toggles on click
+ *  - at tablet/mobile widths the desktop links are cloned into a two-level
+ *    full-screen menu (.mmenu) opened by the burger (.mburger)
+ */
+function navInit() {
+    const nav = document.querySelector('.navwrap');
+    if (!nav) return;
+
+    const bar = nav.querySelector('.navbar');
+    const mm = nav.querySelector('.mmenu');
+    const burger = nav.querySelector('.mburger');
+    const html = document.documentElement;
+    const mq = window.matchMedia(`(max-width: ${window.tabletBreakpoint ?? 991}px)`);
+
+    // placeholder links ("#") must not jump the page to the top
+    nav.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href="#"]');
+        if (a) e.preventDefault();
+    });
+
+    // ---------------------------------------
+    // MOBILE MENU
+    // Built once from the desktop links, so both always stay in sync.
+    let setOpen = () => { };
+    if (mm && burger) {
+        const main = document.createElement('div');
+        main.className = 'mpane main';
+        const sub = document.createElement('div');
+        sub.className = 'mpane sub';
+        mm.append(main, sub);
+
+        const chev = nav.querySelector('.nav-links .navlink svg');
+
+        nav.querySelectorAll('.nav-links .navlink').forEach((a) => {
+            const label = a.querySelector('.lbl').textContent;
+            const m = document.createElement('a');
+            m.href = a.getAttribute('href') || '#';
+            const icon = a.querySelector('svg');
+            m.innerHTML = `<span>${label}</span>${icon ? icon.outerHTML : ''}`;
+            main.appendChild(m);
+
+            // second level: same content as the desktop dropdown, stacked
+            const dd = a.dataset.dd && nav.querySelector(`#dd-${a.dataset.dd} .dd`);
+            if (!dd) return;
+            m.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                sub.innerHTML = '';
+
+                const back = document.createElement('a');
+                back.href = '#';
+                back.className = 'mback';
+                back.innerHTML = `${chev ? chev.outerHTML : ''}<span>${label}</span>`;
+                back.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    mm.classList.remove('lvl2');
+                });
+
+                const inner = document.createElement('div');
+                inner.className = 'msub msub-in';
+                const list = dd.querySelector('.dd-list');
+                const photo = dd.querySelector('.dd-photo');
+                if (list) inner.appendChild(list.cloneNode(true));
+                if (photo) inner.appendChild(photo.cloneNode(true));
+
+                sub.append(back, inner);
+                sub.scrollTop = 0;
+                mm.classList.add('lvl2');
+            });
+        });
+
+        const lang = nav.querySelector('.lang');
+        if (lang) {
+            const foot = document.createElement('div');
+            foot.className = 'mfoot';
+            const m = document.createElement('a');
+            m.href = lang.getAttribute('href') || '#';
+            m.className = 'mlang';
+            m.innerHTML = lang.innerHTML;
+            foot.appendChild(m);
+            main.appendChild(foot);
+        }
+
+        setOpen = (open) => {
+            nav.classList.toggle('mopen', open);
+            html.classList.toggle('mlock', open);
+            burger.setAttribute('aria-expanded', String(open));
+            if (open) main.scrollTop = 0;
+            else setTimeout(() => mm.classList.remove('lvl2'), 250);
+        };
+
+        const toggle = () => setOpen(!nav.classList.contains('mopen'));
+        burger.setAttribute('aria-expanded', 'false');
+        burger.addEventListener('click', toggle);
+        burger.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+            }
+        });
+    }
+
+    // ---------------------------------------
+    // SOLUTIONS DROPDOWN (desktop)
+    let timer = 0;
+    let owner = null;
+    let current = null;
+
+    const place = (dd, a) => {
+        // .navbar is centred with auto margins, so offsetLeft is its real left edge
+        dd.style.left = `${bar.offsetLeft + bar.clientLeft + a.offsetLeft + 13.23}px`;
+    };
+    const hide = () => {
+        clearTimeout(timer);
+        if (current) current.classList.remove('show');
+        if (owner) owner.classList.remove('open');
+        owner = current = null;
+    };
+    const open = (a, dd) => {
+        clearTimeout(timer);
+        if (owner && owner !== a) owner.classList.remove('open');
+        if (current && current !== dd) current.classList.remove('show');
+        owner = a;
+        current = dd;
+        place(dd, a);
+        a.classList.add('open');
+        dd.classList.add('show');
+    };
+    const close = () => {
+        clearTimeout(timer);
+        timer = setTimeout(hide, 160);
+    };
+
+    nav.querySelectorAll('[data-dd]').forEach((a) => {
+        const dd = nav.querySelector(`#dd-${a.dataset.dd}`);
+        if (!dd) return;
+        a.addEventListener('mouseenter', () => open(a, dd));
+        a.addEventListener('mouseleave', close);
+        a.addEventListener('focus', () => open(a, dd));
+        a.addEventListener('blur', close);
+        a.addEventListener('click', (e) => {
+            e.preventDefault();
+            (dd.classList.contains('show') && owner === a) ? hide() : open(a, dd);
+        });
+        dd.addEventListener('mouseenter', () => clearTimeout(timer));
+        dd.addEventListener('mouseleave', close);
+    });
+
+    // ---------------------------------------
+    // COMPACT BAR ON SCROLL (desktop only)
+    let wasCompact = nav.classList.contains('compact');
+    const onScroll = () => {
+        const compact = !mq.matches && window.scrollY > 60;
+        nav.classList.toggle('compact', compact);
+        // the bar changes width: the open dropdown would be misplaced
+        if (compact !== wasCompact) {
+            wasCompact = compact;
+            hide();
+        }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // crossing the tablet breakpoint: reset both modes
+    mq.addEventListener('change', () => {
+        setOpen(false);
+        hide();
+        onScroll();
+    });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        hide();
+        if (nav.classList.contains('mopen')) setOpen(false);
+    });
+}
+
+/*
+ * Previous nav (Relume navbar6 + #menu-trigger). Kept as-is; does nothing
+ * unless that markup is on the page.
+ */
+function legacyNavBarMenu() {
     // ---------------------------------------
     // NAV MENU
     const trigger = document.querySelector('#menu-trigger');
+    if (!trigger) return;
     const menuNavBar = document.querySelector(".mobile-dropdown-menu");
     const navLinks = document.querySelectorAll('.menu-link');
     const html = document.documentElement;
