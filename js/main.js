@@ -135,7 +135,7 @@ export function mainInit() {
 
     // Card flip-through
     // Stack of .card-flip-item inside .card-flip-container.
-    const FLIP_DEFAULT_STEP_REM = 4.5; // vertical offset between stacked cards (matches Webflow's .two top)
+    const FLIP_DEFAULT_STEP_REM = 4; // vertical offset between stacked card
     const FLIP_HOVER_LIFT_REM = 0.5;   // back cards lift slightly on hover
     const FLIP_TILT = 10;              // degrees, alternating sign per card
     const FLIP_SEGMENT_VH = 0.6;       // scroll length (in viewport heights) for each card to arrive
