@@ -259,12 +259,9 @@
 
 /* compact bar after scrolling (desktop): same position/height, narrower box */
 .navwrap.compact .navbar {
-    width: 969.113px;
+    /* width: 969.113px; */
+    width: fit-content;
     grid-column-gap: 30px;
-}
-
-.navwrap.compact .logo {
-    width: 47.661px;
 }
 
 .navwrap.compact .lg-full {
