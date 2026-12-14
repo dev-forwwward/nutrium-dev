@@ -7,7 +7,7 @@ export function navBarMenu() {
  * NAV (Webflow component "NavBar", root .navwrap)
  * Ported from nutrium-design-ref/2026-11-09-homepage_us.
  *  - shrinks to a compact bar on scroll (desktop)
- *  - Solutions dropdown (.ddwrap) opens on hover/focus, toggles on click
+ *  - dropdown panels (.ddwrap) open on hover/focus, toggle on click
  *  - at tablet/mobile widths the desktop links are cloned into a two-level
  *    full-screen menu (.mmenu) opened by the burger (.mburger)
  */
@@ -15,7 +15,6 @@ function navInit() {
     const nav = document.querySelector('.navwrap');
     if (!nav) return;
 
-    const bar = nav.querySelector('.navbar');
     const mm = nav.querySelector('.mmenu');
     const burger = nav.querySelector('.mburger');
     const html = document.documentElement;
@@ -68,10 +67,10 @@ function navInit() {
 
                 const inner = document.createElement('div');
                 inner.className = 'msub msub-in';
-                const list = dd.querySelector('.dd-list');
-                const photo = dd.querySelector('.dd-photo');
-                if (list) inner.appendChild(list.cloneNode(true));
-                if (photo) inner.appendChild(photo.cloneNode(true));
+                // every column of links (plain lists or the specialties body), then the card
+                dd.querySelectorAll('.dd-list, .dd-body').forEach((col) => inner.appendChild(col.cloneNode(true)));
+                const card = dd.querySelector('.dd-card');
+                if (card) inner.appendChild(card.cloneNode(true));
 
                 sub.append(back, inner);
                 sub.scrollTop = 0;
@@ -111,15 +110,12 @@ function navInit() {
     }
 
     // ---------------------------------------
-    // SOLUTIONS DROPDOWN (desktop)
+    // DROPDOWN PANELS (desktop): each .navlink[data-dd="x"] opens #dd-x
     let timer = 0;
     let owner = null;
     let current = null;
 
-    const place = (dd, a) => {
-        // .navbar is centred with auto margins, so offsetLeft is its real left edge
-        dd.style.left = `${bar.offsetLeft + bar.clientLeft + a.offsetLeft + 13.23}px`;
-    };
+    // panels are centred under the bar in CSS (.ddwrap: left 50%, translate -50%)
     const hide = () => {
         clearTimeout(timer);
         if (current) current.classList.remove('show');
@@ -132,7 +128,6 @@ function navInit() {
         if (current && current !== dd) current.classList.remove('show');
         owner = a;
         current = dd;
-        place(dd, a);
         a.classList.add('open');
         dd.classList.add('show');
     };

@@ -257,11 +257,22 @@
     line-height: normal;
 }
 
+/* logo: two embeds (.logo-full / .logo-icon) stacked inside .logo. The fade itself lives on the
+   <svg class="lg-full"> / <svg class="lg-icon"> (Webflow: absolute, opacity .36s, icon starts at 0),
+   so the compact state has to target those svg classes, not the wrappers */
+.logo {
+    transition: width .6s cubic-bezier(.65, 0, .35, 1);
+}
+
 /* compact bar after scrolling (desktop): same position/height, narrower box */
 .navwrap.compact .navbar {
     /* width: 969.113px; */
     width: fit-content;
-    grid-column-gap: 30px;
+    grid-column-gap: 40px;
+}
+
+.navwrap.compact .logo {
+    width: 40px;
 }
 
 .navwrap.compact .lg-full {
@@ -272,10 +283,6 @@
     opacity: 1;
 }
 
-.navwrap.compact .nav-links {
-    grid-column-gap: 0;
-}
-
 .navwrap.compact .lang-wrap {
     width: 0;
     margin-right: 0;
@@ -283,8 +290,14 @@
     pointer-events: none;
 }
 
-/* Solutions dropdown */
+/* Dropdown panels (Solutions, Who We Serve, Clinical Specialties, Insights, About)
+   Centred under the bar; the card art and specialty icons are cropped from the design
+   and live in /img/menu. Panel size comes from the card (+18px padding all round). */
 .ddwrap {
+    left: 50%;
+    top: 93px;
+    padding-top: 12px;
+    translate: -50% 0;
     transform: translateY(-6px);
 }
 
@@ -294,52 +307,217 @@
     transform: none;
 }
 
-.crop>img {
+#dd-solutions .dd,
+#dd-who .dd,
+#dd-insights .dd,
+#dd-about .dd {
+    box-sizing: border-box;
+    width: 724px;
+}
+
+#dd-clin .dd {
+    box-sizing: border-box;
+    width: 728px;
+}
+
+.dd-list {
+    width: 230px;
+}
+
+#dd-who .dd-list {
+    width: 225px;
+}
+
+#dd-who .dd-list:nth-child(2) {
+    width: 200px;
+}
+
+.dd-list>.dd-item {
+    position: relative;
+    box-sizing: border-box;
+    min-height: 83px;
+}
+
+.dd-list>.dd-item:first-child {
+    min-height: 68.5px;
+}
+
+.dd-list>.dd-item:not(:first-child) {
+    padding-top: 14.5px;
+}
+
+.dd-list>.dd-item:not(:last-child)::after {
+    content: '';
     position: absolute;
-    display: block;
-    max-width: none;
-    width: 101.72%;
-    height: 150.17%;
-    left: -.79%;
-    top: -14.92%;
-    transition: transform .5s ease;
+    left: 0;
+    bottom: 0;
+    width: 180px;
+    height: 1px;
+    background-color: #ececec;
 }
 
-.dd-photo:hover .crop img {
-    transform: scale(1.05);
+.dd-list>.dd-item:last-child {
+    min-height: 0;
 }
 
-.dd-chip svg {
-    width: 13px;
-    height: 13px;
-    transition: transform .25s ease;
+.dd-item-d {
+    max-width: 230px;
 }
 
-.dd-photo:hover .dd-chip {
-    background-color: #fff;
+#dd-who .dd-item-d {
+    max-width: 200px;
 }
 
-.dd-photo:hover .dd-chip svg {
-    transform: translateX(3px);
-}
-
-.dd-item b {
-    font-weight: 600;
-    font-size: 17px;
-    color: #474f62;
-    transition: color .2s;
-}
-
-.dd-item small {
-    font-weight: 400;
-    font-size: 13px;
-    line-height: 1.4;
-    margin-top: 2px;
-    color: #5e6982;
-}
-
-.dd-item:hover b {
+.dd-item:hover .dd-item-t,
+.dd-spec:hover .dd-item-t {
     color: #1ab394;
+}
+
+/* Clinical Specialties: "see all" row, a divider, then two columns of icon rows */
+#dd-clin .dd-body {
+    width: 482px;
+}
+
+#dd-clin .dd-body>.dd-item {
+    position: relative;
+    box-sizing: border-box;
+    height: 41px;
+    padding-top: 7.5px;
+}
+
+#dd-clin .dd-body>.dd-item::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 376px;
+    height: 1px;
+    background-color: #e3e3e3;
+}
+
+#dd-clin .dd-specs {
+    margin-top: 9px;
+}
+
+.dd-spec::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 28px;
+    height: 28px;
+    transform: translateY(-50%);
+    background-size: contain;
+    background-repeat: no-repeat;
+}
+
+.dd-spec:nth-child(1)::before { background-image: url(../img/menu/dd-spec-1.webp); }
+.dd-spec:nth-child(2)::before { background-image: url(../img/menu/dd-spec-2.webp); }
+.dd-spec:nth-child(3)::before { background-image: url(../img/menu/dd-spec-3.webp); }
+.dd-spec:nth-child(4)::before { background-image: url(../img/menu/dd-spec-4.webp); }
+.dd-spec:nth-child(5)::before { background-image: url(../img/menu/dd-spec-5.webp); }
+.dd-spec:nth-child(6)::before { background-image: url(../img/menu/dd-spec-6.webp); }
+.dd-spec:nth-child(7)::before { background-image: url(../img/menu/dd-spec-7.webp); }
+.dd-spec:nth-child(8)::before { background-image: url(../img/menu/dd-spec-8.webp); }
+.dd-spec:nth-child(9)::before { background-image: url(../img/menu/dd-spec-9.webp); }
+.dd-spec:nth-child(10)::before { background-image: url(../img/menu/dd-spec-10.webp); }
+
+/* cards */
+.dd-card {
+    box-sizing: border-box;
+    overflow: hidden;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+.dd-card-h {
+    width: 160px;
+}
+
+.dd-card-k {
+    width: 182px;
+}
+
+.dd-card-h+.dd-card-k {
+    margin-top: 6px;
+}
+
+.dd-card-k:first-child+.dd-card-h {
+    margin-top: 6px;
+}
+
+.dd-card [data-pos="foot"] {
+    margin-top: auto;
+}
+
+.dd-card [data-pos="foot"]+.dd-cta {
+    margin-top: 6px;
+}
+
+.dd-cta::after {
+    content: '';
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiB2aWV3Qm94PSIwIDAgMTggMTgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uL05hdmlnYXRpb24iPgo8bWFzayBpZD0ibWFzazBfMF8xOCIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4Ij4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE4KSI+CjxwYXRoIGlkPSJhcnJvd19mb3J3YXJkIiBkPSJNOC4zMDYyNSAxNC40NTYzQzguMTA2MjUgMTQuMjU2MyA4LjAwMzI1IDE0LjAyMTggNy45OTcyNSAxMy43NTI4QzcuOTkwNzUgMTMuNDg0MyA4LjA4NzUgMTMuMjUgOC4yODc1IDEzLjA1TDExLjM0MzcgOS45OTM3NUgzLjg0Mzc1QzMuNTU2MjUgOS45OTM3NSAzLjMxODc1IDkuODk3IDMuMTMxMjUgOS43MDM1QzIuOTQzNzUgOS41MDk1IDIuODUgOS4yNzUgMi44NSA5QzIuODUgOC43MjUgMi45NDM3NSA4LjQ5MDUgMy4xMzEyNSA4LjI5NjVDMy4zMTg3NSA4LjEwMyAzLjU1NjI1IDguMDA2MjUgMy44NDM3NSA4LjAwNjI1SDExLjM0MzdMOC4yODc1IDQuOTMxMjVDOC4wODc1IDQuNzQzNzUgNy45OTA3NSA0LjUxNTUgNy45OTcyNSA0LjI0NjVDOC4wMDMyNSAzLjk3OCA4LjEwNjI1IDMuNzQzNzUgOC4zMDYyNSAzLjU0Mzc1QzguNDkzNzUgMy4zNTYyNSA4LjcyNSAzLjI2MjUgOSAzLjI2MjVDOS4yNzUgMy4yNjI1IDkuNTEyNSAzLjM1NjI1IDkuNzEyNSAzLjU0Mzc1TDE0LjQ3NSA4LjMwNjI1QzE0LjU3NSA4LjM5Mzc1IDE0LjY0NjcgOC41IDE0LjY5MDIgOC42MjVDMTQuNzM0MiA4Ljc1IDE0Ljc1NjIgOC44NzUgMTQuNzU2MiA5QzE0Ljc1NjIgOS4xMjUgMTQuNzM0MiA5LjI0NyAxNC42OTAyIDkuMzY2QzE0LjY0NjcgOS40ODQ1IDE0LjU3NSA5LjU5Mzc1IDE0LjQ3NSA5LjY5Mzc1TDkuNzEyNSAxNC40NTYzQzkuNTEyNSAxNC42NTYyIDkuMjc1IDE0Ljc1MzMgOSAxNC43NDczQzguNzI1IDE0Ljc0MDggOC40OTM3NSAxNC42NDM4IDguMzA2MjUgMTQuNDU2M1oiIGZpbGw9IiM0NzRGNjIiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=") center / contain no-repeat;
+    mask: url("data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiB2aWV3Qm94PSIwIDAgMTggMTgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJJY29uL05hdmlnYXRpb24iPgo8bWFzayBpZD0ibWFzazBfMF8xOCIgc3R5bGU9Im1hc2stdHlwZTphbHBoYSIgbWFza1VuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeD0iMCIgeT0iMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4Ij4KPHJlY3QgaWQ9IkJvdW5kaW5nIGJveCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiBmaWxsPSIjRDlEOUQ5Ii8+CjwvbWFzaz4KPGcgbWFzaz0idXJsKCNtYXNrMF8wXzE4KSI+CjxwYXRoIGlkPSJhcnJvd19mb3J3YXJkIiBkPSJNOC4zMDYyNSAxNC40NTYzQzguMTA2MjUgMTQuMjU2MyA4LjAwMzI1IDE0LjAyMTggNy45OTcyNSAxMy43NTI4QzcuOTkwNzUgMTMuNDg0MyA4LjA4NzUgMTMuMjUgOC4yODc1IDEzLjA1TDExLjM0MzcgOS45OTM3NUgzLjg0Mzc1QzMuNTU2MjUgOS45OTM3NSAzLjMxODc1IDkuODk3IDMuMTMxMjUgOS43MDM1QzIuOTQzNzUgOS41MDk1IDIuODUgOS4yNzUgMi44NSA5QzIuODUgOC43MjUgMi45NDM3NSA4LjQ5MDUgMy4xMzEyNSA4LjI5NjVDMy4zMTg3NSA4LjEwMyAzLjU1NjI1IDguMDA2MjUgMy44NDM3NSA4LjAwNjI1SDExLjM0MzdMOC4yODc1IDQuOTMxMjVDOC4wODc1IDQuNzQzNzUgNy45OTA3NSA0LjUxNTUgNy45OTcyNSA0LjI0NjVDOC4wMDMyNSAzLjk3OCA4LjEwNjI1IDMuNzQzNzUgOC4zMDYyNSAzLjU0Mzc1QzguNDkzNzUgMy4zNTYyNSA4LjcyNSAzLjI2MjUgOSAzLjI2MjVDOS4yNzUgMy4yNjI1IDkuNTEyNSAzLjM1NjI1IDkuNzEyNSAzLjU0Mzc1TDE0LjQ3NSA4LjMwNjI1QzE0LjU3NSA4LjM5Mzc1IDE0LjY0NjcgOC41IDE0LjY5MDIgOC42MjVDMTQuNzM0MiA4Ljc1IDE0Ljc1NjIgOC44NzUgMTQuNzU2MiA5QzE0Ljc1NjIgOS4xMjUgMTQuNzM0MiA5LjI0NyAxNC42OTAyIDkuMzY2QzE0LjY0NjcgOS40ODQ1IDE0LjU3NSA5LjU5Mzc1IDE0LjQ3NSA5LjY5Mzc1TDkuNzEyNSAxNC40NTYzQzkuNTEyNSAxNC42NTYyIDkuMjc1IDE0Ljc1MzMgOSAxNC43NDczQzguNzI1IDE0Ljc0MDggOC40OTM3NSAxNC42NDM4IDguMzA2MjUgMTQuNDU2M1oiIGZpbGw9IiM0NzRGNjIiLz4KPC9nPgo8L2c+Cjwvc3ZnPgo=") center / contain no-repeat;
+    transition: transform .3s ease;
+}
+
+.dd-card:hover .dd-cta::after {
+    transform: translateX(4px);
+}
+
+#dd-solutions .dd-card {
+    width: 346px;
+    height: 137px;
+    padding-bottom: 25px;
+    background-image: url(../img/menu/dd-card-solutions.webp);
+}
+
+#dd-who .dd-card {
+    width: 206px;
+    height: 220px;
+    padding: 16px 14px 24px;
+    background-image: url(../img/menu/dd-card-who.webp);
+}
+
+#dd-who .dd-card-h {
+    width: 178px;
+}
+
+#dd-clin .dd-card {
+    width: 206px;
+    height: 236px;
+    padding-bottom: 25px;
+    background-image: url(../img/menu/dd-card-clin.webp);
+}
+
+#dd-clin .dd-card-k {
+    width: 160px;
+}
+
+#dd-insights .dd-card {
+    width: 346px;
+    height: 220px;
+    padding-bottom: 18px;
+    background-image: url(../img/menu/dd-card-insights.webp);
+}
+
+#dd-insights .dd-card-h {
+    width: 206px;
+}
+
+#dd-about .dd-card {
+    width: 346px;
+    height: 237px;
+    padding-bottom: 32px;
+    background-image: url(../img/menu/dd-card-about.webp);
+}
+
+#dd-about .dd-card-k {
+    width: 160px;
 }
 
 /* burger */
@@ -469,55 +647,53 @@
     justify-content: flex-start;
 }
 
-.mmenu .msub .dd-item b {
+.mmenu .msub .dd-item-t {
     font-size: 15px;
     font-weight: 600;
     color: #474f62;
 }
 
-.mmenu .msub .dd-item small {
+.mmenu .msub .dd-item-d {
     font-size: 13px;
     color: #77829c;
     font-weight: 400;
     margin-top: 2px;
+    max-width: none;
 }
 
-.mmenu .msub .dd-photo {
-    display: flex;
-    flex-direction: column;
-    align-self: stretch;
-    box-sizing: border-box;
+.mmenu .msub .dd-list,
+.mmenu .msub .dd-body {
+    width: auto;
+}
+
+.mmenu .msub .dd-list>.dd-item,
+.mmenu .msub .dd-list>.dd-item:first-child {
+    min-height: 0;
+    padding-top: 0;
+}
+
+.mmenu .msub .dd-list>.dd-item::after,
+.mmenu .msub .dd-body>.dd-item::after {
+    display: none;
+}
+
+.mmenu .msub .dd-specs {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(5, 38px);
+}
+
+.mmenu .msub .dd-card {
     width: auto;
     height: 150px;
-    padding: 12px;
-    border-bottom: 0;
-    border-radius: 8px;
-    justify-content: flex-end;
-    align-items: flex-start;
+    margin-left: 0;
+    padding: 14px;
+    background-size: cover;
+    background-position: center;
 }
 
-.mmenu .msub .dd-photo .crop img {
-    transform: none !important;
-    position: absolute;
-    object-fit: cover;
-    object-position: center 12%;
-    width: 100% !important;
-    height: 100% !important;
-    left: 0 !important;
-    top: 0 !important;
-}
-
-.mmenu .msub .dd-chip {
-    font-size: 12px;
-    font-weight: 500;
-    padding: 5px 6px 5px 10px;
-    justify-content: flex-start;
-}
-
-.mmenu .msub .dd-chip svg {
-    transform: none !important;
-    width: 13px;
-    height: 13px;
+.mmenu .msub .dd-card .dd-card-h,
+.mmenu .msub .dd-card .dd-card-k {
+    width: auto;
 }
 
 html.mlock,
