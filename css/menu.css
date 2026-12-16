@@ -223,23 +223,6 @@
     background-color: #fff;
 }
 
-.navlink:focus-visible,
-.btn-dark:focus-visible {
-    outline: 2px solid #1ab394;
-    outline-offset: 3px;
-}
-
-.btn-dark:hover {
-    background-color: #343a46;
-    box-shadow: 0 6px 16px -6px rgba(52, 58, 70, .6);
-}
-
-/* language switch */
-.lang:hover {
-    background-color: #fff;
-    box-shadow: 0 0 0 6px #fff;
-}
-
 .lang .ico svg,
 .mmenu .mlang .ico svg {
     position: absolute;
@@ -260,15 +243,12 @@
 /* logo: two embeds (.logo-full / .logo-icon) stacked inside .logo. The fade itself lives on the
    <svg class="lg-full"> / <svg class="lg-icon"> (Webflow: absolute, opacity .36s, icon starts at 0),
    so the compact state has to target those svg classes, not the wrappers */
-.logo {
-    transition: width .6s cubic-bezier(.65, 0, .35, 1);
-}
 
-/* compact bar after scrolling (desktop): same position/height, narrower box */
+/* compact bar after scrolling (desktop): same position/height, narrower box.
+   .navwrap is a centred flex row and .navbar grows to fill it (flex-grow 1, width auto).
+   width can't animate to max-content/fit-content, but flex-grow can: 0 = content width. */
 .navwrap.compact .navbar {
-    /* width: 969.113px; */
-    width: fit-content;
-    grid-column-gap: 40px;
+    flex-grow: 0;
 }
 
 .navwrap.compact .logo {
@@ -290,23 +270,8 @@
     pointer-events: none;
 }
 
-/* Dropdown panels (Solutions, Who We Serve, Clinical Specialties, Insights, About)
-   Centred under the bar; the card art and specialty icons are cropped from the design
-   and live in /img/menu. Panel size comes from the card (+18px padding all round). */
-.ddwrap {
-    left: 50%;
-    top: 93px;
-    padding-top: 12px;
-    translate: -50% 0;
-    transform: translateY(-6px);
-}
-
-.ddwrap.show {
-    opacity: 1;
-    pointer-events: auto;
-    transform: none;
-}
-
+/* Dropdown panels: per-panel sizes (id selectors the Designer can't hold). The panel base,
+   the .show state, hovers and focus rings now live in Webflow. */
 #dd-solutions .dd,
 #dd-who .dd,
 #dd-insights .dd,
@@ -318,10 +283,6 @@
 #dd-clin .dd {
     box-sizing: border-box;
     width: 728px;
-}
-
-.dd-list {
-    width: 230px;
 }
 
 #dd-who .dd-list {
@@ -358,10 +319,6 @@
 
 .dd-list>.dd-item:last-child {
     min-height: 0;
-}
-
-.dd-item-d {
-    max-width: 230px;
 }
 
 #dd-who .dd-item-d {
@@ -421,22 +378,6 @@
 .dd-spec:nth-child(8)::before { background-image: url(../img/menu/dd-spec-8.webp); }
 .dd-spec:nth-child(9)::before { background-image: url(../img/menu/dd-spec-9.webp); }
 .dd-spec:nth-child(10)::before { background-image: url(../img/menu/dd-spec-10.webp); }
-
-/* cards */
-.dd-card {
-    box-sizing: border-box;
-    overflow: hidden;
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-}
-
-.dd-card-h {
-    width: 160px;
-}
-
-.dd-card-k {
-    width: 182px;
-}
 
 .dd-card-h+.dd-card-k {
     margin-top: 6px;
@@ -518,15 +459,6 @@
 
 #dd-about .dd-card-k {
     width: 160px;
-}
-
-/* burger */
-.mburger span {
-    display: block;
-    height: 2px;
-    border-radius: 2px;
-    background-color: #474f62;
-    transition: transform .3s ease, opacity .2s ease;
 }
 
 .navwrap.mopen .mburger span:nth-child(1) {

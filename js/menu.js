@@ -110,7 +110,14 @@ function navInit() {
     }
 
     // ---------------------------------------
-    // DROPDOWN PANELS (desktop): each .navlink[data-dd="x"] opens #dd-x
+    // DROPDOWN PANELS (desktop): each .navlink[data-dd="x"] opens its .ddwrap#dd-x
+    //
+    // Markup: the trigger and its panel share one wrapper inside .nav-links:
+    //   <div> <a.navlink data-dd="x"> … </a> <div.ddwrap id="dd-x"> … </div> </div>
+    // The wrapper is the hover/focus area, so the pointer can travel from the link to the
+    // panel (and keyboard focus can move into it) without the panel closing.
+    // A panel that still lives elsewhere in the nav (#dd-x) keeps working: the link and the
+    // panel are then watched separately, as before.
     let timer = 0;
     let owner = null;
     let current = null;
@@ -137,18 +144,33 @@ function navInit() {
     };
 
     nav.querySelectorAll('[data-dd]').forEach((a) => {
-        const dd = nav.querySelector(`#dd-${a.dataset.dd}`);
+        const item = a.parentElement;
+        const next = a.nextElementSibling;
+        // panel right after its trigger in a wrapper of its own (one trigger per wrapper)
+        const nested = next && next.classList.contains('ddwrap') && item.querySelectorAll('[data-dd]').length === 1;
+        const dd = nested ? next : nav.querySelector(`#dd-${a.dataset.dd}`);
         if (!dd) return;
-        a.addEventListener('mouseenter', () => open(a, dd));
-        a.addEventListener('mouseleave', close);
-        a.addEventListener('focus', () => open(a, dd));
-        a.addEventListener('blur', close);
+
+        if (nested) {
+            // wrapper = trigger + panel: moving between them never counts as leaving
+            item.addEventListener('mouseenter', () => open(a, dd));
+            item.addEventListener('mouseleave', close);
+            item.addEventListener('focusin', () => open(a, dd));
+            item.addEventListener('focusout', (e) => {
+                if (!item.contains(e.relatedTarget)) close();
+            });
+        } else {
+            a.addEventListener('mouseenter', () => open(a, dd));
+            a.addEventListener('mouseleave', close);
+            a.addEventListener('focus', () => open(a, dd));
+            a.addEventListener('blur', close);
+            dd.addEventListener('mouseenter', () => clearTimeout(timer));
+            dd.addEventListener('mouseleave', close);
+        }
         a.addEventListener('click', (e) => {
             e.preventDefault();
             (dd.classList.contains('show') && owner === a) ? hide() : open(a, dd);
         });
-        dd.addEventListener('mouseenter', () => clearTimeout(timer));
-        dd.addEventListener('mouseleave', close);
     });
 
     // ---------------------------------------
