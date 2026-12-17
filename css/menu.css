@@ -356,29 +356,6 @@
     margin-top: 9px;
 }
 
-.dd-spec::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    width: 28px;
-    height: 28px;
-    transform: translateY(-50%);
-    background-size: contain;
-    background-repeat: no-repeat;
-}
-
-.dd-spec:nth-child(1)::before { background-image: url(../img/menu/dd-spec-1.webp); }
-.dd-spec:nth-child(2)::before { background-image: url(../img/menu/dd-spec-2.webp); }
-.dd-spec:nth-child(3)::before { background-image: url(../img/menu/dd-spec-3.webp); }
-.dd-spec:nth-child(4)::before { background-image: url(../img/menu/dd-spec-4.webp); }
-.dd-spec:nth-child(5)::before { background-image: url(../img/menu/dd-spec-5.webp); }
-.dd-spec:nth-child(6)::before { background-image: url(../img/menu/dd-spec-6.webp); }
-.dd-spec:nth-child(7)::before { background-image: url(../img/menu/dd-spec-7.webp); }
-.dd-spec:nth-child(8)::before { background-image: url(../img/menu/dd-spec-8.webp); }
-.dd-spec:nth-child(9)::before { background-image: url(../img/menu/dd-spec-9.webp); }
-.dd-spec:nth-child(10)::before { background-image: url(../img/menu/dd-spec-10.webp); }
-
 .dd-card-h+.dd-card-k {
     margin-top: 6px;
 }
@@ -414,14 +391,12 @@
     width: 346px;
     height: 137px;
     padding-bottom: 25px;
-    background-image: url(../img/menu/dd-card-solutions.webp);
 }
 
 #dd-who .dd-card {
     width: 206px;
     height: 220px;
     padding: 16px 14px 24px;
-    background-image: url(../img/menu/dd-card-who.webp);
 }
 
 #dd-who .dd-card-h {
@@ -432,7 +407,6 @@
     width: 206px;
     height: 236px;
     padding-bottom: 25px;
-    background-image: url(../img/menu/dd-card-clin.webp);
 }
 
 #dd-clin .dd-card-k {
@@ -443,7 +417,6 @@
     width: 346px;
     height: 220px;
     padding-bottom: 18px;
-    background-image: url(../img/menu/dd-card-insights.webp);
 }
 
 #dd-insights .dd-card-h {
@@ -454,7 +427,6 @@
     width: 346px;
     height: 237px;
     padding-bottom: 32px;
-    background-image: url(../img/menu/dd-card-about.webp);
 }
 
 #dd-about .dd-card-k {
