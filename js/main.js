@@ -226,7 +226,10 @@ export function mainInit() {
             interactive = true;
             place('set');
             let resizeTimer;
+            let lastWidth = window.innerWidth;
             window.addEventListener('resize', () => {
+                if (window.innerWidth === lastWidth) return; // ignore height-only resizes (mobile URL bar)
+                lastWidth = window.innerWidth;
                 clearTimeout(resizeTimer);
                 resizeTimer = setTimeout(() => { layout(); place('set'); }, 150);
             });
@@ -234,6 +237,7 @@ export function mainInit() {
         }
 
         gsap.registerPlugin(ScrollTrigger);
+        ScrollTrigger.config({ ignoreMobileResize: true }); // URL bar show/hide must not refresh the pin
         place('none');
 
         const setStacked = stacked => {
@@ -251,7 +255,14 @@ export function mainInit() {
             defaults: { ease: 'none' },
             scrollTrigger: {
                 trigger: section,
-                start: () => (section.offsetHeight < window.innerHeight ? 'center center' : 'top top'),
+                start: () => {
+                    if (section.offsetHeight < window.innerHeight) return 'center center';
+                    // Section taller than the screen: shift the pin up just enough for the whole stack
+                    // (container bottom + breathing room) to stay visible while pinned.
+                    const stackBottom = container.getBoundingClientRect().bottom - section.getBoundingClientRect().top;
+                    const over = Math.max(0, Math.round(stackBottom + remPx() - window.innerHeight));
+                    return over ? `top top-=${over}` : 'top top';
+                },
                 end: () => '+=' + Math.round(window.innerHeight * (total * FLIP_SEGMENT_VH + FLIP_HOLD_VH)),
                 pin: true,
                 scrub: true,
@@ -274,7 +285,10 @@ export function mainInit() {
         tl.to({}, { duration: (FLIP_HOLD_VH / FLIP_SEGMENT_VH) }, total);
 
         let resizeTimer;
+        let lastWidth = window.innerWidth;
         window.addEventListener('resize', () => {
+            if (window.innerWidth === lastWidth) return; // height-only (mobile URL bar): keep pin and chosen order
+            lastWidth = window.innerWidth;
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(() => { layout(); ScrollTrigger.refresh(); }, 150);
         });
