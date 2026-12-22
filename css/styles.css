@@ -272,3 +272,64 @@ body:has(.mouse-follower-card:hover) .mouse-follower {
         border-radius: .25rem;
     }
 }
+
+/*
+*   FOUNDATION GRID (Nutrium Care)
+*   Only rows holding exactly 2 cards expand. "Expanded by default" renders .foundation-card-flag.
+*/
+/* if Webflow wraps slot content, the wrapper must not become the flex item */
+.foundation-row > :not(.foundation-card) {
+    display: contents;
+}
+
+@media (min-width: 992px) {
+    .foundation-card {
+        transition: flex-grow .5s ease;
+    }
+
+    .foundation-card-side {
+        transition: opacity .2s ease;
+    }
+
+    /* resting state */
+    .foundation-row:where(:has(.foundation-card ~ .foundation-card):not(:has(.foundation-card ~ .foundation-card ~ .foundation-card))) {
+        .foundation-card:has(.foundation-card-flag:not(.w-condition-invisible)) {
+            flex-grow: 1.875; /* 652 : 348 in the design */
+
+            .foundation-card-side {
+                opacity: 1;
+                transition: opacity .4s ease .15s;
+            }
+        }
+    }
+
+    /* while a card is hovered it takes over from the default one */
+    @media (hover: hover) {
+        .foundation-row:where(:has(.foundation-card ~ .foundation-card):not(:has(.foundation-card ~ .foundation-card ~ .foundation-card))):has(.foundation-card:hover) {
+            .foundation-card:not(:hover) {
+                flex-grow: 1;
+
+                .foundation-card-side {
+                    opacity: 0;
+                    transition: opacity .2s ease;
+                }
+            }
+
+            .foundation-card:hover {
+                flex-grow: 1.875;
+
+                .foundation-card-side {
+                    opacity: 1;
+                    transition: opacity .4s ease .15s;
+                }
+            }
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .foundation-card,
+    .foundation-card .foundation-card-side {
+        transition: none !important;
+    }
+}
