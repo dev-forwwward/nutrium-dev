@@ -61,8 +61,20 @@ export function mainInit() {
 
     function initLogoRow(row, direction) {
         // direction: 1 = moves right (left-right), -1 = moves left (right-left)
-        const lists = row.querySelectorAll('.logo3_list');
-        if (lists.length < 2) return;
+        let lists = row.querySelectorAll('.logo3_list');
+        if (!lists.length) return;
+
+        // The loop needs a second list. A CMS Collection List only renders one,
+        // so copy it together with its wrapper (the direct child of the row)
+        if (lists.length === 1) {
+            let wrapper = lists[0];
+            while (wrapper.parentElement !== row) wrapper = wrapper.parentElement;
+            const copy = wrapper.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            copy.inert = true; // keeps any links in the copy out of the tab order
+            row.appendChild(copy);
+            lists = row.querySelectorAll('.logo3_list');
+        }
 
         let tween = null;
 
