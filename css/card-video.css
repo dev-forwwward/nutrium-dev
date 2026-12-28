@@ -1,0 +1,118 @@
+/*
+*   CARD VIDEO (Testimonial Card component, js/card-video.js)
+*   The play button itself is styled in Webflow (.testimonial-card-play).
+*   .is-video-open is set half-way through the flip, while the card is edge-on.
+*/
+.card-video {
+    position: absolute;
+    inset: 0;
+    z-index: 9; /* above the card content (5), below the button (10) */
+    overflow: hidden;
+    border-radius: inherit;
+    background: radial-gradient(circle at 50% 45%, #474f62 0%, #343a46 70%);
+    visibility: hidden;
+}
+
+/* Name and job, over the video */
+.card-video-caption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 5rem 2rem 2rem;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .45));
+    color: #fff;
+    pointer-events: none; /* clicks reach the video */
+
+    * {
+        color: inherit;
+    }
+
+    .card-text-style-overline-small {
+        opacity: .7;
+    }
+}
+
+/* A video file has its own control bar down there */
+video.card-video-player ~ .card-video-caption {
+    padding-bottom: 5rem;
+}
+
+.card-video-player {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* YouTube: an iframe can't be object-fit, so it is sized to overflow the card (cover) and centred */
+.card-video-player.is-embed {
+    --card-video-ratio: calc(16 / 9);
+    container-type: size;
+    overflow: hidden;
+
+    iframe {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100cqw, 100cqh * var(--card-video-ratio));
+        height: max(100cqh, 100cqw / var(--card-video-ratio));
+        max-width: none;
+        border: 0;
+        transform: translate(-50%, -50%);
+    }
+}
+
+.card-video-player.is-embed.is-portrait {
+    --card-video-ratio: calc(9 / 16);
+}
+
+.is-video-open {
+    >.card-video {
+        visibility: visible;
+    }
+
+    /* the covered text must not be reachable or read out */
+    >.simple-card-content {
+        visibility: hidden;
+    }
+
+    /* same button, smaller and dark, still centred on the same spot */
+    >.testimonial-card-play {
+        width: 2.25rem;
+        height: 2.25rem;
+        margin: .375rem;
+        border-color: transparent;
+        background-color: rgba(71, 79, 98, .7);
+        box-shadow: none;
+        color: #fff;
+    }
+
+    .card-video-icon-play {
+        display: none;
+    }
+
+    .card-video-icon-close {
+        display: block !important; /* hidden inline in the embed, so it stays hidden in the Designer */
+    }
+}
+
+.has-card-video:not(.is-video-open) {
+    cursor: pointer;
+}
+
+@media (max-width: 767px) {
+    .is-video-open>.testimonial-card-play {
+        margin: 0;
+    }
+}
+
+.testimonial-card-play:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+/* Text-only cards: keep the quote clear of the button (picture cards have it over the picture).
+   Webflow may keep hidden elements in the page with .w-condition-invisible */
+.testimonial-card-container:has(> .testimonial-card-play:not(.w-condition-invisible)):not(:has(> .bg-image:not(.w-condition-invisible))) .quote-text-font {
+    padding-right: 2.5rem;
+}

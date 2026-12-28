@@ -1,6 +1,7 @@
 @import url('menu.css');
 @import url('reveals.css');
 @import url('faqs.css');
+@import url('card-video.css');
 
 /* Text selection highlight */
 ::selection {

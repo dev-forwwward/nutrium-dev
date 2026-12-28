@@ -9,6 +9,7 @@ const modules = [
     { path: 'reveals', exportName: 'revealsInit' },
     { path: 'menu', exportName: 'navBarMenu' },
     { path: 'swiper', exportName: 'swiperInit' },
+    { path: 'card-video', exportName: 'cardVideo' },
     // { path: 'works', exportName: 'works' },
     // { path: 'form', exportName: 'form' },
     // { path: 'faqs', exportName: 'faqs' },
