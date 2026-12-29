@@ -481,7 +481,12 @@ body:has(.mouse-follower-card:hover) .mouse-follower {
         align-self: flex-start;
     }
 
+    /* Cancels the page padding (.padding-global) so cards slide to the screen edges */
     .expand-cards_list {
+        --edge: 2rem;
+        margin-inline: calc(var(--edge) * -1);
+        padding-inline: var(--edge);
+        scroll-padding-inline: var(--edge);
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scrollbar-width: none;
@@ -509,5 +514,11 @@ body:has(.mouse-follower-card:hover) .mouse-follower {
 
     .expand-cards_dot-fill {
         display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .expand-cards_list {
+        --edge: 1.25rem;
     }
 }
