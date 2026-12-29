@@ -414,3 +414,100 @@ body:has(.mouse-follower-card:hover) .mouse-follower {
         font-size: clamp(2.25rem, 3.33vw, 3rem);
     }
 }
+
+/*
+*   EXPAND CARDS (Nutrium Care)
+*   One card open at a time from 992px (js/main.js); a swipeable row below that.
+*/
+.expand-cards .heading-style-h2_custom {
+    max-width: 31.625rem;
+}
+
+.expand-cards_dot {
+    position: relative;
+    width: .75rem;
+    height: .75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 3.5rem;
+    background: #dcdcdc;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.expand-cards_dot-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    background: #474f62;
+}
+
+@media (min-width: 992px) {
+    .expand-cards.is-ready {
+        .expand-card {
+            flex: 0 0 11.125rem;
+            cursor: pointer;
+        }
+
+        /* Same line breaks open or closed */
+        .expand-card_title {
+            max-width: 8.125rem;
+        }
+
+        .expand-card_body {
+            overflow: hidden;
+        }
+
+        /* Fixed to the open width, so the text does not reflow while the card grows */
+        .expand-card_text {
+            width: var(--expand-text, 100%);
+        }
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1100px) {
+    .expand-cards .expand-card_text {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 991px) {
+    /* Stays left-aligned on phones, unlike the other headings */
+    .expand-cards .heading-text-container,
+    .expand-cards .heading-text-container :is(div, h2, p) {
+        text-align: left;
+        align-items: flex-start;
+        align-self: flex-start;
+    }
+
+    .expand-cards_list {
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .expand-cards_list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .expand-card {
+        scroll-snap-align: start;
+    }
+
+    .expand-cards_dot {
+        width: .5rem;
+        height: .5rem;
+        background: #d5d9e2;
+        transition: width .25s ease, background-color .25s ease;
+    }
+
+    .expand-cards_dot[aria-current="true"] {
+        width: 1.375rem;
+        background: #474f62;
+    }
+
+    .expand-cards_dot-fill {
+        display: none;
+    }
+}

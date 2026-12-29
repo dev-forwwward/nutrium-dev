@@ -601,6 +601,156 @@ export function mainInit() {
 
     document.querySelectorAll('[data-care-journey]').forEach(initCareJourney);
 
+    // EXPAND CARDS (Nutrium Care)
+    // From 992px one card is open at a time: hover, click or a dot opens it, otherwise it moves on by itself.
+    // Below that the cards are a swipeable row and the dots follow the scroll.
+    const EXPAND_SECONDS = 6; // time each card stays open
+
+    function initExpandCards(section) {
+        const list = section.querySelector('.expand-cards_list');
+        const dotsWrap = section.querySelector('.expand-cards_dots');
+        const cards = Array.from(section.querySelectorAll('.expand-card'));
+        if (!list || !dotsWrap || cards.length < 2) return;
+
+        gsap.registerPlugin(ScrollTrigger);
+        const parts = cards.map(card => ({
+            card,
+            body: card.querySelector('.expand-card_body'),
+            glow: card.querySelector('.expand-card_glow')
+        }));
+
+        // One dot per card, so adding a card in Webflow is enough
+        const dots = cards.map(card => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'expand-cards_dot';
+            dot.setAttribute('aria-label', card.querySelector('.expand-card_title').textContent);
+            dot.innerHTML = '<span class="expand-cards_dot-fill"></span>';
+            dotsWrap.append(dot);
+            return dot;
+        });
+        const fills = dots.map(dot => dot.firstElementChild);
+        const markDot = index => dots.forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
+
+        const mm = gsap.matchMedia();
+
+        mm.add({
+            isDesktop: '(min-width: 992px)',
+            isMobile: '(max-width: 991px)',
+            reduceMotion: '(prefers-reduced-motion: reduce)'
+        }, context => {
+            const { isDesktop, reduceMotion } = context.conditions;
+            const events = new AbortController();
+            const on = (el, type, fn) => el.addEventListener(type, fn, { signal: events.signal });
+            let current = -1;
+
+            // Swipeable row
+            if (!isDesktop) {
+                const nearest = () => {
+                    // The last cards may not reach the left edge on wide screens
+                    if (list.scrollLeft + list.clientWidth >= list.scrollWidth - 2) return cards.length - 1;
+                    const step = cards[1].offsetLeft - cards[0].offsetLeft;
+                    return Math.min(cards.length - 1, Math.round(list.scrollLeft / step));
+                };
+                markDot(0);
+                on(list, 'scroll', () => markDot(nearest()));
+                dots.forEach((dot, i) => on(dot, 'click', () => {
+                    list.scrollTo({
+                        left: cards[i].offsetLeft - cards[0].offsetLeft,
+                        behavior: reduceMotion ? 'auto' : 'smooth'
+                    });
+                }));
+                return () => events.abort();
+            }
+
+            // Expanding row
+            section.classList.add('is-ready');
+            let inView = false;
+            let held = false; // hovered or focused
+            let timer;
+
+            const setTextWidth = () => {
+                const styles = getComputedStyle(cards[0]);
+                const closed = parseFloat(styles.flexBasis);
+                const gap = parseFloat(getComputedStyle(list).columnGap);
+                const padding = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+                const open = list.clientWidth - (cards.length - 1) * (closed + gap);
+                section.style.setProperty('--expand-text', open - padding + 'px');
+            };
+
+            const startTimer = () => {
+                if (timer) timer.kill();
+                if (reduceMotion || held) {
+                    gsap.set(fills[current], { width: '100%' });
+                    return;
+                }
+                timer = gsap.fromTo(fills[current], { width: '25%' }, {
+                    width: '100%',
+                    duration: EXPAND_SECONDS,
+                    ease: 'none',
+                    paused: !inView,
+                    onComplete: () => open((current + 1) % cards.length)
+                });
+            };
+
+            const open = (index, instant) => {
+                if (index === current) return;
+                current = index;
+                const duration = instant || reduceMotion ? 0 : 0.6;
+                markDot(index);
+                parts.forEach(({ card, body, glow }, i) => {
+                    const active = i === index;
+                    const vars = { duration, ease: 'power2.inOut', overwrite: true };
+                    gsap.to(card, { flexGrow: active ? 1 : 0, ...vars });
+                    gsap.to(body, { height: active ? 'auto' : 0, autoAlpha: active ? 1 : 0, ...vars });
+                    gsap.to(glow, { opacity: active ? 0.4 : 0, ...vars });
+                    gsap.to(dots[i], { width: active ? '3rem' : '0.75rem', ...vars });
+                    gsap.set(fills[i], { width: 0 });
+                });
+                startTimer();
+            };
+
+            const hold = state => {
+                if (held === state) return;
+                held = state;
+                startTimer();
+            };
+
+            setTextWidth();
+            open(0, true);
+
+            cards.forEach((card, i) => {
+                on(card, 'mouseenter', () => { hold(true); open(i); });
+                on(card, 'click', () => open(i));
+            });
+            on(list, 'mouseleave', () => hold(false));
+            dots.forEach((dot, i) => on(dot, 'click', () => open(i)));
+            on(dotsWrap, 'focusin', event => { if (event.target.matches(':focus-visible')) hold(true); });
+            on(dotsWrap, 'focusout', () => hold(false));
+            on(window, 'resize', setTextWidth);
+
+            ScrollTrigger.create({
+                trigger: list,
+                start: 'top 80%',
+                end: 'bottom 20%',
+                onToggle: self => {
+                    inView = self.isActive;
+                    if (timer) timer.paused(!inView);
+                }
+            });
+
+            return () => {
+                events.abort();
+                if (timer) timer.kill();
+                section.classList.remove('is-ready');
+                section.style.removeProperty('--expand-text');
+                gsap.set([...cards, ...parts.flatMap(part => [part.body, part.glow]), ...dots, ...fills], { clearProps: 'all' });
+            };
+        });
+    }
+
+    document.querySelectorAll('[data-expand-cards]').forEach(initExpandCards);
+
     console.log("Loading mainInit()");
 
 }
