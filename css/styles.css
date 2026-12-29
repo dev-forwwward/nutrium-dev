@@ -334,3 +334,83 @@ body:has(.mouse-follower-card:hover) .mouse-follower {
         transition: none !important;
     }
 }
+
+/*
+*   CARE JOURNEY (Nutrium Care)
+*   Stacked list by default; js/main.js adds .is-pinned from 992px.
+*/
+/* Only the chosen version of a step shows */
+.care-journey:not([data-care-journey="2"]) [data-care-show="2"],
+.care-journey[data-care-journey="2"] [data-care-show="1"] {
+    display: none;
+}
+
+.care-journey_toggle-button[aria-pressed="true"] {
+    color: #fff;
+    font-weight: 700;
+}
+
+/* Stacked */
+.care-journey:not(.is-pinned) {
+    .care-journey_text [content-align] {
+        text-align: center;
+        align-items: center;
+    }
+
+    /* One glow behind the first phone, one behind the last */
+    .care-journey_glow {
+        top: 6rem;
+    }
+
+    .care-journey_glow.is-purple {
+        top: auto;
+        bottom: 12rem;
+        opacity: .8;
+    }
+}
+
+/* Pinned: phones overlap in the centre, texts alternate sides */
+.care-journey.is-pinned {
+    --care-phone: min(20.125rem, calc((100vh - 11rem) * .4985));
+
+    .care-journey_stage {
+        height: 100vh;
+    }
+
+    .care-journey_stage :is(.padding-global, .container-large, .care-journey_list) {
+        height: 100%;
+    }
+
+    .care-journey_list {
+        padding: 0;
+    }
+
+    .care-journey_media {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        width: var(--care-phone);
+        height: calc(var(--care-phone) * 2.0062);
+        margin: auto;
+        pointer-events: none;
+    }
+
+    .care-journey_text {
+        position: absolute;
+        top: 15vh;
+        left: 0;
+        z-index: 1;
+        width: calc(50% - var(--care-phone) / 2 - 2.5rem);
+    }
+
+    :is([data-care-step="2"], [data-care-step="4"], [data-care-step="6"]) .care-journey_text {
+        top: auto;
+        bottom: 15vh;
+        left: auto;
+        right: 0;
+    }
+
+    .heading-style-h2_custom {
+        font-size: clamp(2.25rem, 3.33vw, 3rem);
+    }
+}

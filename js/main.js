@@ -405,6 +405,202 @@ export function mainInit() {
         });
     }
 
+    // CARE JOURNEY (Nutrium Care)
+    // From 992px the phone is pinned: scrolling swaps screens and widgets while the texts scroll past.
+    // Below that (or with reduced motion) the steps are a plain list.
+    const CARE_STEP_VH = 1.1;    // scroll length per step, in viewport heights
+    const CARE_HOLD = 0.3;       // extra pinned scroll after the last step, in steps
+    const CARE_TEXT_TRAVEL = 1;  // distance between two texts, in viewport heights
+
+    function initCareJourney(section) {
+        const stage = section.querySelector('.care-journey_stage');
+        const list = section.querySelector('.care-journey_list');
+        const buttons = Array.from(section.querySelectorAll('[data-care-version]'));
+        const thumb = section.querySelector('.care-journey_toggle-thumb');
+        const glows = section.querySelectorAll('.care-journey_glow');
+        // Both versions of a step share the same index
+        const steps = Array.from(section.querySelectorAll('[data-care-step]')).map(el => ({
+            index: Number(el.dataset.careStep) - 1,
+            chat: el.dataset.careMotion === 'chat',
+            media: el.querySelector('.care-journey_media'),
+            phone: el.querySelector('.care-journey_phone'),
+            text: el.querySelector('.care-journey_text'),
+            still: el.querySelectorAll('[data-care-motion="still"]'),
+            widgets: el.querySelectorAll('.care-journey_widget:not([data-care-motion="still"])')
+        }));
+        if (!stage || !list || !steps.length) return;
+
+        gsap.registerPlugin(ScrollTrigger);
+        const last = Math.max(...steps.map(step => step.index));
+        let replay = () => {}; // set by the active layout, runs after a version change
+
+        const hideWidgets = step => {
+            gsap.to([...step.widgets, ...step.still], { autoAlpha: 0, duration: 0.3, overwrite: true });
+        };
+
+        const showWidgets = step => {
+            gsap.fromTo(step.still, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, overwrite: true });
+            if (!step.widgets.length) return;
+
+            const from = step.chat ? { y: 16, scale: 0.97 } : { y: 26, scale: 0.9 };
+            gsap.fromTo(step.widgets,
+                { autoAlpha: 0, yPercent: 0, ...from },
+                {
+                    autoAlpha: 1, y: 0, scale: 1, delay: 0.3, overwrite: true,
+                    duration: step.chat ? 0.5 : 1.3,
+                    stagger: step.chat ? 0.55 : 0.2,
+                    ease: step.chat ? 'power3.out' : 'back.out(1.4)'
+                }
+            );
+            if (step.chat) return;
+            // Gentle float
+            gsap.to(step.widgets, {
+                yPercent: (i, el) => -600 / (el.offsetHeight || 60), // about 6px
+                duration: 3.5, delay: 0.5, stagger: 0.2, ease: 'sine.inOut', repeat: -1, yoyo: true
+            });
+        };
+
+        const mm = gsap.matchMedia();
+
+        // Pinned
+        mm.add('(min-width: 992px) and (prefers-reduced-motion: no-preference)', () => {
+            section.classList.add('is-pinned');
+            let current = -1;
+
+            const setStep = index => {
+                if (index === current) return;
+                current = index;
+                steps.forEach(step => {
+                    const active = step.index === index;
+                    gsap.set(step.media, { zIndex: active ? 3 : 2 });
+                    // The old screen stays under the new one until it has faded in
+                    gsap.to(step.phone, {
+                        autoAlpha: active ? 1 : 0,
+                        duration: active ? 0.7 : 0,
+                        delay: active ? 0 : 0.7,
+                        overwrite: true
+                    });
+                    if (active) showWidgets(step);
+                    else hideWidgets(step);
+                });
+                gsap.to(glows[0], { opacity: index === last ? 0 : 0.8, duration: 0.9, overwrite: true });
+                gsap.to(glows[1], { opacity: index === last ? 0.8 : 0, duration: 0.9, overwrite: true });
+            };
+
+            steps.forEach(step => {
+                gsap.set([step.phone, ...step.widgets, ...step.still], { autoAlpha: 0 });
+            });
+
+            const tl = gsap.timeline({
+                defaults: { ease: 'none' },
+                scrollTrigger: {
+                    trigger: stage,
+                    start: 'top top',
+                    end: () => '+=' + Math.round(window.innerHeight * CARE_STEP_VH * (last + CARE_HOLD)),
+                    pin: true,
+                    scrub: true,
+                    anticipatePin: 1,
+                    invalidateOnRefresh: true
+                },
+                onUpdate: () => setStep(Math.min(last, Math.round(tl.time())))
+            });
+
+            const travel = () => window.innerHeight * CARE_TEXT_TRAVEL;
+            steps.forEach(step => {
+                tl.fromTo(step.text,
+                    { y: () => step.index * travel() },
+                    { y: () => (step.index - last) * travel(), duration: last },
+                    0
+                );
+            });
+            tl.to({}, { duration: CARE_HOLD }, last);
+
+            // The phone lifts and fades as the section leaves
+            gsap.to(steps.filter(step => step.index === last).map(step => step.media), {
+                y: -50, scale: 0.95, opacity: 0, ease: 'none',
+                scrollTrigger: {
+                    start: () => tl.scrollTrigger.end,
+                    end: () => tl.scrollTrigger.end + window.innerHeight * 0.7,
+                    scrub: true,
+                    refreshPriority: -1 // after the pin, whose end it reads
+                }
+            });
+
+            setStep(0);
+            replay = () => {
+                const index = current;
+                current = -1;
+                setStep(index);
+            };
+
+            return () => section.classList.remove('is-pinned');
+        });
+
+        // Stacked: widgets pop in when their phone arrives
+        mm.add('(max-width: 991px) and (prefers-reduced-motion: no-preference)', () => {
+            steps.forEach(step => {
+                gsap.set([...step.widgets, ...step.still], { autoAlpha: 0 });
+                ScrollTrigger.create({
+                    trigger: step.media,
+                    start: 'top 65%',
+                    once: true,
+                    onEnter: () => showWidgets(step)
+                });
+            });
+            replay = () => ScrollTrigger.refresh();
+        });
+
+        mm.add('(prefers-reduced-motion: reduce)', () => {
+            replay = () => ScrollTrigger.refresh();
+        });
+
+        // Toggle
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const moveThumb = duration => {
+            const active = buttons.find(button => button.getAttribute('aria-pressed') === 'true');
+            if (active && thumb) gsap.to(thumb, { x: active.offsetLeft, width: active.offsetWidth, duration, ease: 'power2.inOut', overwrite: true });
+        };
+
+        buttons.forEach(button => button.addEventListener('click', () => {
+            if (button.getAttribute('aria-pressed') === 'true') return;
+            buttons.forEach(other => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'));
+            moveThumb(reduceMotion ? 0 : 0.4);
+
+            gsap.to(list, {
+                opacity: 0,
+                duration: reduceMotion ? 0 : 0.25,
+                overwrite: true,
+                onComplete: () => {
+                    section.dataset.careJourney = button.dataset.careVersion;
+                    replay();
+                    gsap.to(list, { opacity: 1, duration: reduceMotion ? 0 : 0.25, clearProps: 'opacity' });
+                }
+            });
+        }));
+
+        moveThumb(0);
+        window.addEventListener('resize', () => moveThumb(0));
+
+        // This pin moves everything below it, so triggers must refresh in page order
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+
+        // Lazy images above can push the section down after load
+        const sectionTop = () => Math.round(section.getBoundingClientRect().top + window.scrollY);
+        let lastTop = sectionTop();
+        let timer;
+        new ResizeObserver(() => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (sectionTop() === lastTop) return;
+                lastTop = sectionTop();
+                ScrollTrigger.refresh();
+            }, 150);
+        }).observe(section.parentElement);
+    }
+
+    document.querySelectorAll('[data-care-journey]').forEach(initCareJourney);
+
     console.log("Loading mainInit()");
 
 }
