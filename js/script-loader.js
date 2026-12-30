@@ -10,6 +10,7 @@ const modules = [
     { path: 'menu', exportName: 'navBarMenu' },
     { path: 'swiper', exportName: 'swiperInit' },
     { path: 'card-video', exportName: 'cardVideo' },
+    { path: 'hero-widgets', exportName: 'heroWidgets' },
     // { path: 'works', exportName: 'works' },
     // { path: 'form', exportName: 'form' },
     // { path: 'faqs', exportName: 'faqs' },
