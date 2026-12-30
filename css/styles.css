@@ -275,6 +275,101 @@ body:has(.mouse-follower-card:hover) .mouse-follower {
 }
 
 /*
+*   PROGRAM SLIDER ("Program Slider" component, instance in js/swiper.js)
+*   Layout, arrows and spacing are styled in Webflow. Here: slide widths, dots and arrow icons.
+*/
+/* Mobile and tablet: cards stay visible up to the screen edges while swiping (.swiper is overflow: visible).
+   Desktop: hide the cards beyond the three, but let the active card's shadow show above and below. */
+.swiper.is-program {
+    @media screen and (min-width: 992px) {
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+    }
+}
+
+.swiper.is-program .swiper-slide {
+    width: min(100%, 23.8125rem);
+
+    @media screen and (min-width: 992px) {
+        width: calc((100% - 40px) / 3);
+    }
+}
+
+.program-slider_dot {
+    position: relative;
+    flex: none;
+    width: .625rem;
+    height: .625rem;
+    padding: 0;
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    background: #D5D9E2;
+    cursor: pointer;
+    transition: width .25s ease;
+
+    @media screen and (max-width: 767px) {
+        width: .5rem;
+        height: .5rem;
+    }
+
+    &.is-active {
+        width: 2.125rem;
+
+        @media screen and (max-width: 767px) {
+            width: 1.625rem;
+        }
+    }
+}
+
+.program-slider_dot-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0;
+    border-radius: inherit;
+    background: #474F62;
+    visibility: hidden;
+
+    .program-slider_dot.is-active & {
+        visibility: visible;
+    }
+}
+
+/* No autoplay with reduced motion: show the active dot as filled */
+@media (prefers-reduced-motion: reduce) {
+    .program-slider_dot-fill {
+        width: 100%;
+    }
+}
+
+.program-slider_arrow {
+    transition: background-color .25s ease;
+
+    &:hover {
+        background-color: #D5D9E2;
+    }
+
+    &::before {
+        content: "";
+        width: .5625rem;
+        height: .5625rem;
+        border: solid currentColor;
+        border-width: 0 0 .125rem .125rem;
+        transform: translateX(.125rem) rotate(45deg);
+    }
+
+    &.is-next::before {
+        transform: translateX(-.125rem) rotate(-135deg);
+    }
+}
+
+.program-slider_dot:focus-visible,
+.program-slider_arrow:focus-visible {
+    outline: 2px solid #474F62;
+    outline-offset: 3px;
+}
+
+/*
 *   FOUNDATION GRID (Nutrium Care)
 *   Only rows holding exactly 2 cards expand. "Expanded by default" renders .foundation-card-flag.
 */

@@ -18,6 +18,15 @@ Basic context for every chat on this project. Keep it up to date as things chang
 - Design files are in Figma: https://www.figma.com/design/osbEOQ7AEpyEvMDNi1Gxtl/Nutrium----Forwwward?node-id=2096-269
 - The Figma file is a **work in progress**. It will grow as new pages and components are added, so re-check it instead of assuming earlier content is complete.
 
+## Design reference pages
+- `../nutrium-design-ref` holds example pages, one folder per example, named `YYYY-MM-DD-page_name`. The design team generated them with Claude **only** to show how a page should look and feel.
+- More examples will be added over time, so list the directory each time instead of relying on an earlier read.
+- When asked to build something, check there for a relevant example as well as in Figma. This is most useful for complex components with specific animations.
+- **Never use what's there directly.** Always:
+  1. Adapt it to Webflow, using components that already exist when applicable.
+  2. Adapt the code to this repo, using GSAP whenever possible, even if the example does not.
+- If an example and Figma disagree, ask which one to follow.
+
 ## Build principles
 - **Use Relume Webflow components wherever possible**, to avoid building from scratch. Suggest suitable ones when asked.
 - The site must be **easy and intuitive for the client to edit**:
